@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "local-file-launcher": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/dist/server.mjs"]
+    }
+  }
+}

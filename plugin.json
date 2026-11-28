@@ -1,0 +1,13 @@
+{
+  "name": "local-file-launcher",
+  "displayName": "Local File Launcher (本地文件打开器)",
+  "version": "1.0.0",
+  "author": "NopoleZzz",
+  "description": "Render clean inline file action cards (filename only, no long path clutter) to open local PPTX, DOCX, XLSX, PDF, and image files directly in your default OS app or open their containing folder, bypassing unavailable binary previews.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show a quick-open card for the latest generated files in my workspace",
+    "列出当前工作区最新生成的文档并展示快捷打开卡片",
+    "Open the folder containing my exported report"
+  ]
+}
