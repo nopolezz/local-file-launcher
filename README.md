@@ -30,7 +30,7 @@ An inline **Antigravity MCP App plugin** that renders clean, minimalist file act
 
 ### Option 1: Install from GitHub via Antigravity CLI
 ```bash
-agy plugin install https://github.com/<your-username>/local-file-launcher
+agy plugin install https://github.com/nopolezz/local-file-launcher
 ```
 
 ### Option 2: Manual Local Install
@@ -54,15 +54,6 @@ This rebuilds both self-contained artifacts under `dist/`:
 - `dist/server.mjs` — zero-dependency Node.js ESM MCP server bundle
 
 ---
-
-## Publishing Checklist / 发布到 GitHub 与官方市场步骤
-
-1. Replace `<your-username>` in this `README.md`, and optionally add `"author"`, `"repository"`, and `"homepage"` fields in `plugin.json`.
-2. Push this repository to a public GitHub repo and tag a release (e.g. `git tag v1.0.0 && git push origin v1.0.0`).
-3. If `agy` CLI is installed, validate before submitting to the Antigravity Marketplace:
-   ```bash
-   agy plugin validate --strict .
-   ```
 
 ---
 
