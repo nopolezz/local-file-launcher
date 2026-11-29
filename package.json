@@ -1,6 +1,6 @@
 {
   "name": "local-file-launcher",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Antigravity MCP App plugin that renders clean inline quick-open cards for local office, PDF, archive, and image files.",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 # Local File Launcher（本地文件打开器）
 
-[![Version](https://img.shields.io/badge/Version-1.1.0-003F88.svg)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-1.1.1-003F88.svg)](./CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![MCP App](https://img.shields.io/badge/Antigravity-MCP%20App-2563EB.svg)](https://antigravity.google/)

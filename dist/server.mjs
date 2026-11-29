@@ -22064,7 +22064,7 @@ async function openWithEditor(resolved, editorId) {
 }
 var server = new McpServer({
   name: "local-file-launcher",
-  version: "1.1.0"
+  version: "1.1.1"
 });
 server.registerResource(
   "local-file-launcher-card",

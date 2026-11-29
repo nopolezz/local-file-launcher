@@ -16,16 +16,20 @@ function check(cond, msg) {
   }
 }
 
-// 1. Strict plugin.json schema validation (zero unknown fields)
+// 1. Strict plugin.json schema validation (matches https://antigravity.google/schemas/v1/plugin.json)
 const allowedKeys = new Set([
-  "name", "displayName", "version", "description", "logo",
-  "suggestedPrompts", "author", "homepage", "repository", "disabled",
+  "$schema", "name", "displayName", "version", "description", "logo",
+  "suggestedPrompts", "skills", "author", "homepage", "repository",
+  "license", "keywords", "disabled", "extensions",
 ]);
 const manifest = JSON.parse(fs.readFileSync(path.join(repoDir, "plugin.json"), "utf-8"));
 const unknownKeys = Object.keys(manifest).filter((k) => !allowedKeys.has(k));
 check(unknownKeys.length === 0, `plugin.json has no unknown top-level keys (${unknownKeys.join(",")})`);
 check(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(manifest.name), `plugin.json name is kebab-case (${manifest.name})`);
 check(/^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?$/.test(manifest.version || ""), `plugin.json version is semver (${manifest.version})`);
+check(Boolean(manifest.description) && manifest.description.length <= 200, `plugin.json description concise (${manifest.description?.length} chars)`);
+check(Boolean(manifest.license), `plugin.json declares license (${manifest.license})`);
+check(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, `plugin.json declares Marketplace keywords (${manifest.keywords?.length})`);
 check(Boolean(manifest.logo) && fs.existsSync(path.join(repoDir, manifest.logo)), `logo file exists (${manifest.logo})`);
 check(Array.isArray(manifest.suggestedPrompts) && manifest.suggestedPrompts.length > 0 && manifest.suggestedPrompts.length <= 3, "suggestedPrompts count in [1..3]");
 if (manifest.homepage) check(manifest.homepage.startsWith("https://"), "homepage uses https://");

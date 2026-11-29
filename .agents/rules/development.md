@@ -3,7 +3,7 @@
 This repository is a standalone **Antigravity MCP App plugin**. When developing in this workspace, preserve these invariants:
 
 ## Architecture
-- `plugin.json` — Official plugin manifest. **Never add unknown top-level keys** (allowed: `name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`, `author`, `homepage`, `repository`, `disabled`).
+- `plugin.json` — Official plugin manifest (`https://antigravity.google/schemas/v1/plugin.json`). **Never add unknown top-level keys** (allowed: `$schema`, `name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`, `skills`, `author`, `homepage`, `repository`, `license`, `keywords`, `disabled`, `extensions`).
 - `mcp_config.json` — Runs `node ${PLUGIN_ROOT}/dist/server.mjs` so end users need **zero `npm install`**.
 - `src/server.mjs` — MCP stdio server (`McpServer`, `show_file_actions` model-visible inline UI tool, `open_file` strictly `visibility: ["app"]`).
 - `src/app.ts` — Inline MCP App UI using `@modelcontextprotocol/ext-apps` (Light/Dark theme + `zh`/`en` locale auto-detection).

@@ -178,7 +178,7 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-const app = new App({ name: "local-file-launcher", version: "1.1.0" }, {});
+const app = new App({ name: "local-file-launcher", version: "1.1.1" }, {});
 
 async function tryOpenInAntigravity(item: FileItem): Promise<boolean> {
   if (!item.fileUri) return false;

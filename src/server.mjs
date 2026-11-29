@@ -420,7 +420,7 @@ async function openWithEditor(resolved, editorId) {
 
 const server = new McpServer({
   name: "local-file-launcher",
-  version: "1.1.0",
+  version: "1.1.1",
 });
 
 // 1. Inline MCP App UI Resource

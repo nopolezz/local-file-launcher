@@ -1,18 +1,29 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "local-file-launcher",
-  "displayName": "Local File Launcher (本地文件打开器)",
-  "version": "1.1.0",
+  "displayName": "Local File Launcher",
+  "version": "1.1.1",
+  "description": "Clean inline file cards to open code/text in Antigravity or local editors, and launch PPTX, DOCX, XLSX, PDF, and image files in your default OS app.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show a quick-open card for the latest generated files in my workspace",
+    "列出当前工作区最新生成的文档并展示快捷打开卡片",
+    "Open the folder containing my exported report"
+  ],
   "author": {
     "name": "nopolezz",
     "url": "https://github.com/nopolezz"
   },
   "homepage": "https://github.com/nopolezz/local-file-launcher#readme",
   "repository": "https://github.com/nopolezz/local-file-launcher",
-  "description": "Render clean inline file action cards (filename only, no long path clutter) to open code/text files in Antigravity or local editors (VS Code, Cursor, Notepad), open PPTX/DOCX/XLSX/PDF/image files in your default OS app, or open their containing folder.",
-  "logo": "assets/logo.svg",
-  "suggestedPrompts": [
-    "Show a quick-open card for the latest generated files in my workspace",
-    "列出当前工作区最新生成的文档并展示快捷打开卡片",
-    "Open the folder containing my exported report"
+  "license": "MIT",
+  "keywords": [
+    "local-files",
+    "file-launcher",
+    "mcp-app",
+    "office",
+    "pdf",
+    "code-editor",
+    "productivity"
   ]
 }

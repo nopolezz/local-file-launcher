@@ -5,6 +5,13 @@ All notable changes to **Local File Launcher** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-11-29
+
+### Changed
+- Aligned `plugin.json` with the official Antigravity Marketplace schema (`$schema`, `license`, `keywords`, concise 148-char Marketplace card description, and clean `displayName`).
+- Removed secondary `note` text from rendered card rows to keep cards strictly minimalist (badge, filename, and file size only).
+- Upgraded `README.md` with full Chinese/English bilingual explanations and 2x Retina previews.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added
