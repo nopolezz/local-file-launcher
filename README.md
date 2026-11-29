@@ -1,51 +1,106 @@
-# Local File Launcher (本地文件打开器)
+# Local File Launcher（本地文件打开器）
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-003F88.svg)](./LICENSE)
+[![Version](https://img.shields.io/badge/Version-1.1.0-003F88.svg)](./CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![MCP App](https://img.shields.io/badge/Antigravity-MCP%20App-2563EB.svg)](https://antigravity.google/)
-[![Platforms](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-475569.svg)](#features--核心特性)
+[![Platforms](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-475569.svg)](#installation--安装方式)
 
-An inline **Antigravity MCP App plugin** that renders minimalist file action cards directly inside chat conversations — letting you open generated `.pptx`, `.docx`, `.xlsx`, `.pdf`, `.zip`, and image files in your system's default application (PowerPoint, WPS, Word, Excel, Preview, Acrobat, etc.) or open their containing folder in one click, bypassing Antigravity Desktop's *"Preview is not available for this file type"* screen.
+> **中文简介**：一款专为 **Google Antigravity** 打造的内嵌 MCP App 插件。当 AI 在对话中生成、修改或交付文件时，自动在聊天区渲染一张极简的文件操作卡片（仅显示文件类型徽标、干净的文件名与文件大小，不堆砌冗长路径与杂乱备注）。支持**智能分流打开**——代码、脚本和文本文件默认在 Antigravity 侧边栏或本机已检测到的编辑器（VS Code / Cursor / 记事本等）中安全查看；PPT / Word / Excel / PDF / 图片 / 压缩包一键调用系统默认软件打开，彻底告别「此文件类型无法预览」的尴尬。
+>
+> **English Summary**: An inline **Antigravity MCP App plugin** that renders minimalist file action cards directly inside chat conversations — showing only a clean type badge, filename, and file size (zero path or note clutter). It **intelligently routes how each file opens**: code, scripts, and text files open safely inside Antigravity's side pane or auto-detected local editors (VS Code, Cursor, Notepad++, Notepad, TextEdit) without executing them, while `.pptx`, `.docx`, `.xlsx`, `.pdf`, image, and archive files launch directly in your OS default app, bypassing Antigravity's *"Preview is not available for this file type"* screen.
 
-> 一款适用于 **Google Antigravity** 的内嵌 MCP App 插件：在对话内渲染极简文件操作卡片（仅显示文件名，不堆冗长路径），支持一键调用系统默认软件打开 `.pptx`/`.docx`/`.xlsx`/`.pdf`/图片等文件，或一键打开所在目录，彻底绕开桌面端“此文件类型无法预览”页面。
+![Local File Launcher Light and Dark Preview](./assets/card-preview.png)
 
-![Local File Launcher Preview](./assets/card-preview.png)
-
----
-
-## Features / 核心特性
-
-- **Zero-Dependency Out of the Box**：Both `dist/server.mjs` and `dist/app.html` are pre-bundled via `esbuild` — end users need **zero `npm install`** (requires only Node.js 18+).
-- **Minimalist Inline Card**：Shows file-type badge, clean filename, file size, and concise note — no raw directory path clutter.
-- **One-Click Native Launch**：
-  - **Open / 默认打开**：Opens the file with your OS default associated application (Windows `ShellExecuteW`, macOS `open`, Linux `xdg-open`).
-  - **Open Folder / 打开所在目录**：Opens the containing directory and brings Explorer cleanly to the foreground on Windows.
-- **Auto Theme & Locale Adaptation**：Automatically syncs with Antigravity Light/Dark themes and switches between Chinese (`zh`) and English (`en`) UI labels.
-- **Automatic Trigger Rule**：Bundled [`rules/AGENTS.md`](./rules/AGENTS.md) prompts the agent to present the card whenever it creates, edits, merges, or exports office, PDF, archive, or image files.
+*▲ 实测效果：左侧为浅色主题 + 中文自动适配（展开「打开方式」托盘）；右侧为深色主题 + 英文自动适配（全类型高对比度徽标与可执行程序安全降级）。*  
+*▲ Live preview: Light theme with auto Chinese locale and expanded "Open With" tray (left); Dark theme with auto English locale, full badge contrast, and safe executable downgrade (right).*
 
 ---
 
-## Security Model / 安全设计
+## Why Use This Plugin? / 解决什么痛点？
 
-1. **Human-in-the-Loop Only (`visibility: ["app"]`)**：The `open_file` tool is strictly hidden from the AI model. The model can only display the card (`show_file_actions`); **no local file or folder can ever be opened unless the user explicitly clicks a button**.
-2. **Executable & Script Blocklist**：Direct execution of risky extensions (`.exe`, `.bat`, `.cmd`, `.ps1`, `.js`, `.mjs`, `.cjs`, `.vbs`, `.msi`, `.reg`, `.lnk`, `.sh`, `.command`, `.app`, `.dmg`, `.pkg`, etc.) is blocked — users are guided to inspect them safely via **Open Folder**.
-3. **Local Filesystem Guard**：Rejects external URI schemes (`http://`, `https://`, `ms-msdt:`, etc.), Windows/POSIX UNC network shares (`\\server\share`, `//server/share`), and checks resolved symlink targets via `fs.realpathSync`.
+| 常见痛点 / Common Pain Point | 本插件的解决方式 / How This Plugin Solves It |
+| --- | --- |
+| 在 Antigravity 里点击 `.pptx` / `.docx` / `.xlsx` / `.pdf` / `.zip` 链接，只能看到「无法预览」<br>Clicking Office/PDF/ZIP links shows *"Preview is not available"* | 一键调用系统默认软件（PowerPoint、WPS、Word、Excel、PDF 阅读器等）直接打开<br>One-click launch in your default OS application (PowerPoint, WPS, Word, Excel, Preview, Acrobat, etc.) |
+| 对话里动辄出现一长串本地绝对路径，界面凌乱难找文件<br>Long raw filesystem paths clutter chat replies | 卡片仅展示**徽标 + 文件名 + 文件大小**，清爽直观，超长文件名自动省略号截断<br>Shows only **badge + filename + file size** with clean single-line ellipsis truncation |
+| 想看 `.ps1` / `.js` / `.bat` / `.py` 脚本源码，用系统默认打开反而会误执行脚本<br>Double-clicking `.ps1`/`.js`/`.bat`/`.py` runs the script instead of viewing source | **安全编辑模式**：默认在 Antigravity 侧边栏打开，也可展开「打开方式」选用本机 VS Code / Cursor / 记事本安全阅读源码，绝不误执行<br>**Safe editor routing**: opens in Antigravity side pane by default or in auto-detected local editors without ever executing scripts |
+| 安装插件前还要手动跑 `npm install`，配置麻烦<br>Many MCP plugins require manual `npm install` | **零依赖开箱即用**：已通过 `esbuild` 预打包为单文件 `dist/server.mjs` + `dist/app.html`，有 Node.js 18+ 即可直接运行<br>**Zero-dependency out of the box**: pre-bundled `dist/server.mjs` and `dist/app.html` require only Node.js 18+ |
+
+---
+
+## Smart File Routing / 智能分流打开规则
+
+插件会根据每个条目的文件类型自动匹配最顺手、最安全的主按钮和可选操作：  
+The plugin automatically chooses the safest, most convenient primary action and tray options for every file type:
+
+| 文件类别 / Category | 常见后缀 / Examples | 主按钮 / Primary Action | 「打开方式 ▾」可选 / Open With Tray |
+| --- | --- | --- | --- |
+| **代码、脚本与纯文本**<br>Code, Scripts & Text | `.ts` `.js` `.mjs` `.py` `.ps1` `.sh` `.bat` `.json` `.yaml` `.md` `.txt` `.html` `.css` `.log` | **编辑器打开 / Open in Editor**<br>优先在 Antigravity 侧边栏打开；若文件在工作区外，自动回退至本机首选编辑器<br>Opens in Antigravity side pane; auto-falls back to local editor if outside workspace | Antigravity 侧边栏、自动检测到的本机编辑器（VS Code / Cursor / Windsurf / Notepad++ / Sublime Text / 记事本 / TextEdit）；非脚本类（如 `.txt`/`.md`/`.json`）还提供「系统默认软件」 |
+| **办公、PDF、图片与归档**<br>Office, PDF, Media & Archives | `.pptx` `.docx` `.xlsx` `.pdf` `.png` `.jpg` `.zip` `.7z` | **默认打开 / Open**<br>直接调用系统默认关联程序<br>Launches OS default app (`ShellExecuteW` / `open` / `xdg-open`) | 同目录文件自动合并为右上角「打开所在目录」；跨目录文件每行提供独立「所在目录」按钮 |
+| **文件夹**<br>Directories | 任意本地目录 / Any local folder | **打开文件夹 / Open Folder**<br>打开资源管理器并自动前置聚焦窗口（Windows） | 若本机检测到支持目录的 IDE（如 VS Code / Cursor），可直接从托盘一键用 IDE 打开整个文件夹 |
+| **纯二进制可执行程序**<br>Binary Executables | `.exe` `.msi` `.dll` `.lnk` `.url` `.dmg` `.pkg` | **打开所在目录 / Open Folder**<br>自动安全降级，绝不直接启动程序 | 仅允许在资源管理器中查看所在目录 |
+
+---
+
+## Multi-Directory & Security Showcase / 跨目录与安全防护实测
+
+![Multi-Directory and Security Guard Demo](./assets/open-with-demo.png)
+
+*▲ 实测效果：左图展示跨目录行级「所在目录」、超长文件名省略号截断，以及用 VS Code 打开项目目录；右图展示脚本文件禁用直接执行（仅提供安全编辑器）、`.exe` 自动降级为打开所在目录，以及缺失文件置灰禁用态。*  
+*▲ Live demo: Cross-directory per-row "Folder" buttons, long filename truncation, and opening a folder in VS Code (left); script execution guard, `.exe` safe downgrade, and disabled missing-file state (right).*
+
+### Security Model / 四重安全防线
+
+1. **严格人工点击触发 / Human-in-the-Loop Only (`visibility: ["app"]`)**  
+   底层打开工具 `open_file` 对 AI 模型完全不可见。AI 只能调用 `show_file_actions` 展示卡片，**除非用户亲手点击按钮，否则任何本地文件或程序都不会被启动**。  
+   The `open_file` tool is strictly hidden from the AI model. The agent can only render the card — **nothing on your machine can ever open unless you explicitly click a button**.
+
+2. **脚本“只看不执行”与高危黑名单 / Safe Script Viewing & Executable Blocklist**  
+   直接通过操作系统 Shell 启动（`mode: "default"`）会拦截所有脚本与可执行后缀（`.exe` `.bat` `.cmd` `.ps1` `.js` `.mjs` `.py` `.vbs` `.msi` `.lnk` `.url` `.chm` `.scf` `.sh` `.dmg` `.pkg` 等）；但针对文本脚本源码，允许通过**服务端白名单探测的本机 GUI 编辑器**（直接 `spawn`，无 Shell 拼接）安全查看或编辑。  
+   Direct OS shell launch blocks all executable and script extensions, while source scripts can still be safely viewed via server-allowlisted GUI editors spawned directly without a shell.
+
+3. **本地文件系统边界校验 / Local Filesystem & Path Guards**  
+   拒绝 `http://`、`https://`、`javascript:`、`ms-msdt:` 等非本地协议；拒绝 Windows/POSIX 网络共享 UNC 路径（`\\server\share`、`//server/share`）；拒绝 Windows NTFS 备用数据流（如 `file.ps1::$DATA`）；所有目标均先经过 `fs.realpathSync` 解析真实软链接后再校验。  
+   Blocks non-file URI schemes, UNC network shares, and Windows NTFS alternate data streams (`::$DATA`), and validates resolved symlink targets via `fs.realpathSync`.
+
+4. **离线自包含前端与防 XSS / Offline Self-Contained UI & XSS Escaping**  
+   前端卡片 `dist/app.html` 零外部 CDN、零网络请求，所有标题与文件名均经过严格 HTML 转义。  
+   `dist/app.html` loads zero external resources and HTML-escapes all rendered text.
 
 ---
 
 ## Installation / 安装方式
 
-### Option 1: Install from GitHub via Antigravity CLI
+> **环境要求 / Requirements**：仅需本机安装 **Node.js 18+**，无需执行 `npm install`。  
+> Only **Node.js 18+** is required — no `npm install` needed.
+
+### 方式一：通过 Antigravity CLI 一键安装 / Option 1: Install via Antigravity CLI
+
 ```bash
 agy plugin install https://github.com/nopolezz/local-file-launcher
 ```
 
-### Option 2: Manual Local Install
-Clone or copy this folder directly into your global Antigravity plugins directory:
+### 方式二：手动复制到本地插件目录 / Option 2: Manual Local Install
+
+将仓库克隆或复制到 Antigravity 全局插件目录即可，Antigravity 会自动发现 `plugin.json`：  
+Clone or copy this folder into your global Antigravity plugins directory — Antigravity discovers `plugin.json` automatically:
+
 - **Windows**: `C:\Users\<YourUser>\.gemini\config\plugins\local-file-launcher`
 - **macOS / Linux**: `~/.gemini/config/plugins/local-file-launcher`
 
-Antigravity automatically discovers `plugin.json` without manual registration.
+---
+
+## How It Works / 使用方式
+
+安装启用后，内置规则文件 [`rules/AGENTS.md`](./rules/AGENTS.md) 会自动生效：  
+Once enabled, the bundled [`rules/AGENTS.md`](./rules/AGENTS.md) rule works automatically:
+
+- **自动触发 / Automatic**: 当 AI 在对话中为你**新建、修改、导出或交付关键文件**（代码、脚本、txt、Markdown、PPTX、DOCX、XLSX、PDF、图片、压缩包等）时，会自动在回复中附上快捷操作卡片。  
+  Whenever the agent creates, edits, exports, or delivers key files in chat, it automatically displays a quick-open card.
+- **手动触发 / On-Demand**: 你也可以直接对 AI 说：
+  - *「把刚才修改的几个文件用快捷卡片列出来」*
+  - *「打开刚才导出的报告所在目录」*
+  - *"Show a quick-open card for the latest generated files in my workspace"*
 
 ---
 
@@ -53,60 +108,57 @@ Antigravity automatically discovers `plugin.json` without manual registration.
 
 ```text
 local-file-launcher/
-├── plugin.json              # Antigravity plugin manifest
-├── mcp_config.json          # Points to zero-dependency dist/server.mjs
-├── win_launch.ps1           # Windows ShellExecuteW + Explorer foreground focus helper
-├── rules/AGENTS.md          # Always-on trigger rule for office/binary/image outputs
+├── plugin.json              # Antigravity 插件清单 / Plugin manifest
+├── mcp_config.json          # 指向零依赖 dist/server.mjs / MCP server entry
+├── win_launch.ps1           # Windows ShellExecuteW 与资源管理器前景聚焦脚本
+├── rules/AGENTS.md          # 对话交付文件自动唤起卡片规则 / Auto-trigger rule
 ├── assets/
-│   ├── logo.svg             # Square plugin icon
-│   └── card-preview.png     # Light/Dark inline card preview
+│   ├── logo.svg             # 插件图标 / Square plugin icon
+│   ├── card-preview.png     # 浅色/深色主卡片实测效果 / Light & Dark preview
+│   └── open-with-demo.png   # 跨目录与安全防护实测效果 / Multi-dir & security preview
 ├── src/
-│   ├── server.mjs           # MCP stdio server source
-│   └── app.ts               # Inline MCP App UI source (auto theme & zh/en locale)
+│   ├── server.mjs           # MCP stdio 服务端、编辑器探测与安全校验源码
+│   └── app.ts               # 内嵌 MCP App 卡片 UI 源码（主题与中英自动适配）
 ├── scripts/
-│   ├── build.mjs            # Bundles dist/app.html & dist/server.mjs
-│   └── deploy-local.mjs     # Syncs clean runtime files to local Antigravity plugin dir
-├── dist/                    # Committed zero-dependency bundles (no npm install needed)
+│   ├── build.mjs            # 打包 dist/app.html 与零依赖 dist/server.mjs
+│   └── deploy-local.mjs     # 同步干净运行时文件至本地插件目录并热刷新 MCP
+├── dist/                    # 已提交的零依赖构建产物 / Pre-bundled runtime files
 │   ├── server.mjs
 │   └── app.html
 ├── tests/
-│   └── verify.mjs           # Schema, PS1 syntax, MCP stdio & security verification suite
-├── .github/workflows/ci.yml # Ubuntu + Windows CI build & test matrix
-├── CHANGELOG.md
-├── ROADMAP.md
-└── LICENSE
+│   └── verify.mjs           # 清单、语法、暗色样式、MCP 协议与安全拦截全量校验
+├── .github/workflows/ci.yml # Ubuntu + Windows 双平台 CI 自动测试
+├── CHANGELOG.md             # 版本更新日志
+├── ROADMAP.md               # 后续演进路线
+└── LICENSE                  # MIT 协议
 ```
 
 ---
 
-## Development Workflow / 本地开发与调试
+## Local Development / 本地开发与调试
+
+如果你希望二次开发或贡献代码：  
+If you want to customize or contribute to this plugin:
 
 ```bash
-# 1. Install build devDependencies
+# 1. 安装开发构建依赖 (esbuild 等) / Install dev build dependencies
 npm install
 
-# 2. Bundle dist/app.html and zero-dependency dist/server.mjs
+# 2. 重新打包前端卡片与零依赖服务端 / Bundle dist/app.html & dist/server.mjs
 npm run build
 
-# 3. Run full manifest, MCP stdio smoke, and security tests
+# 3. 运行全量清单、暗色模式、MCP 协议与安全测试 / Run full verification suite (51 checks)
 npm test
 
-# 4. Sync clean runtime files to ~/.gemini/config/plugins/local-file-launcher
-#    (and auto-refresh live MCP server when run inside Antigravity)
+# 4. 部署到本地 Antigravity 插件目录并自动热刷新 MCP / Sync & hot-reload locally
 npm run deploy:local
 ```
 
 ---
 
-## Roadmap & Changelog
+## Roadmap, Changelog & License / 路线图与开源协议
 
-- See [ROADMAP.md](./ROADMAP.md) for upcoming v1.1 / v1.2 features and Marketplace submission plans.
-- See [CHANGELOG.md](./CHANGELOG.md) for version history.
-
-## Contributing & Feedback / 反馈与贡献
-
-Issues and pull requests are welcome at [github.com/nopolezz/local-file-launcher](https://github.com/nopolezz/local-file-launcher).
-
-## License
-
-[MIT](./LICENSE)
+- **更新日志 / Changelog**：查看 [CHANGELOG.md](./CHANGELOG.md)
+- **后续规划 / Roadmap**：查看 [ROADMAP.md](./ROADMAP.md)
+- **反馈与贡献 / Contributing**：欢迎在 [github.com/nopolezz/local-file-launcher](https://github.com/nopolezz/local-file-launcher) 提交 Issue 或 PR
+- **开源协议 / License**：[MIT](./LICENSE)

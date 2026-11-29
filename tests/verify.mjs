@@ -139,35 +139,78 @@ try {
     `UI HTML resource readable (${c0?.text?.length} chars)`
   );
 
-  // Test show_file_actions with both an existing file and a non-existent file
+  // Verify dark mode CSS coverage for all file-type badge classes
+  for (const cls of [
+    "badge-ppt", "badge-doc", "badge-xls", "badge-pdf", "badge-img",
+    "badge-zip", "badge-dir", "badge-code", "badge-txt", "badge-data", "badge-exec", "badge-other",
+  ]) {
+    check(c0?.text?.includes(`:root[data-theme="dark"] .${cls}`), `Dark mode CSS defines .${cls}`);
+  }
+
+  // Test show_file_actions with code/text, script, directory, and missing file
+  const showInputs = [
+    { path: path.join(repoDir, "README.md"), note: "Docs" },
+    { path: path.join(repoDir, "win_launch.ps1"), note: "Script source" },
+    { path: path.join(repoDir, "does-not-exist.pdf") },
+    { path: path.join(repoDir, "src") },
+  ];
+  if (process.platform === "win32") {
+    showInputs.push({ path: "C:\\Windows\\System32\\cmd.exe" });
+  }
   const showRes = await rpc("tools/call", {
     name: "show_file_actions",
     arguments: {
       title: "Test Card",
-      files: [
-        { path: path.join(repoDir, "README.md"), note: "Docs" },
-        { path: path.join(repoDir, "does-not-exist.pdf") },
-      ],
+      files: showInputs,
     },
   });
-  const scFiles = showRes.result?.structuredContent?.files || [];
-  check(!showRes.result?.isError && scFiles.length === 2 && scFiles[0].exists === true && scFiles[1].exists === false, "show_file_actions handles existing and missing files");
+  const sc = showRes.result?.structuredContent || {};
+  const scFiles = sc.files || [];
+  check(Array.isArray(sc.editors), `show_file_actions returns editors list (${(sc.editors || []).length} detected)`);
+  check(
+    !showRes.result?.isError && scFiles.length === showInputs.length && scFiles[0].exists === true && scFiles[2].exists === false,
+    "show_file_actions handles existing and missing files"
+  );
+  check(
+    scFiles[0].kind === "text" && scFiles[0].canEditorOpen === true && scFiles[0].canDefaultOpen === true && scFiles[0].fileUri?.startsWith("file:///"),
+    "README.md classified as text with fileUri, editor & default open enabled"
+  );
+  check(
+    scFiles[1].kind === "text" && scFiles[1].canEditorOpen === true && scFiles[1].canDefaultOpen === false,
+    "win_launch.ps1 classified as text (safe for editor view, blocked from default exec)"
+  );
+  check(
+    scFiles[3].kind === "dir" && scFiles[3].isDir === true && scFiles[3].sizeText === "DIR",
+    "src directory classified as dir"
+  );
+  if (process.platform === "win32") {
+    check(
+      scFiles[4].kind === "executable" && scFiles[4].canDefaultOpen === false && scFiles[4].canEditorOpen === false,
+      "cmd.exe classified as executable (blocked from default & editor)"
+    );
+  }
 
-  // Security block tests on open_file
+  // Security block tests on open_file (mode="default")
   const secCases = [
-    ["external URL", "https://example.com/evil.pdf"],
-    ["protocol scheme", "ms-msdt:/id"],
-    ["UNC network share", "\\\\evil-server\\share\\report.pdf"],
-    ["POSIX UNC share", "//evil-server/share/report.pdf"],
-    ["PowerShell .ps1", path.join(repoDir, "win_launch.ps1")],
-    ["Node .mjs", path.join(repoDir, "dist", "server.mjs")],
-    ["non-existent file", path.join(repoDir, "missing.pdf")],
+    ["external URL", { path: "https://example.com/evil.pdf" }],
+    ["protocol scheme", { path: "ms-msdt:/id" }],
+    ["UNC network share", { path: "\\\\evil-server\\share\\report.pdf" }],
+    ["POSIX UNC share", { path: "//evil-server/share/report.pdf" }],
+    ["PowerShell .ps1", { path: path.join(repoDir, "win_launch.ps1") }],
+    ["Node .mjs", { path: path.join(repoDir, "dist", "server.mjs") }],
+    ["non-existent file", { path: path.join(repoDir, "missing.pdf") }],
+    ["editor mode with unknown editorId", { path: path.join(repoDir, "README.md"), mode: "editor", editorId: "nonexistent-editor" }],
   ];
   if (process.platform === "win32") {
-    secCases.push(["Windows .exe", "C:\\Windows\\System32\\cmd.exe"]);
+    secCases.push(
+      ["Windows .exe (default)", { path: "C:\\Windows\\System32\\cmd.exe" }],
+      ["Windows .exe (editor)", { path: "C:\\Windows\\System32\\cmd.exe", mode: "editor", editorId: "notepad" }],
+      ["Windows NTFS ADS ::$DATA (default)", { path: path.join(repoDir, "win_launch.ps1") + "::$DATA" }],
+      ["Windows NTFS ADS ::$DATA (editor)", { path: path.join(repoDir, "win_launch.ps1") + "::$DATA", mode: "editor", editorId: "notepad" }]
+    );
   }
-  for (const [label, badPath] of secCases) {
-    const r = await rpc("tools/call", { name: "open_file", arguments: { path: badPath } });
+  for (const [label, args] of secCases) {
+    const r = await rpc("tools/call", { name: "open_file", arguments: args });
     check(r.result?.isError === true, `Security/error block [${label}] rejected cleanly`);
   }
 } finally {

@@ -5,6 +5,19 @@ All notable changes to **Local File Launcher** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-29
+
+### Added
+- **Smart file-type routing**: code, text, config, and script files (`.ts`, `.js`, `.py`, `.ps1`, `.txt`, `.md`, `.json`, etc.) now open in Antigravity's side pane (`com.google.antigravity/toggle-aux-pane`) by default, with automatic fallback to detected local editors for files outside the workspace.
+- **Auto-detected local editor picker ("Open With / 打开方式")**: inline expandable tray on code/text/script rows (and directory rows) offering Antigravity side pane, detected local editors (VS Code, Cursor, Windsurf, Notepad++, Sublime Text, Notepad / TextEdit), and System Default where safe.
+- **Broader auto-trigger rule**: updated `rules/AGENTS.md` to surface key created, modified, exported, or delivered code, text, and document files in chat.
+
+### Fixed & Hardened
+- **NTFS ADS guard**: explicitly blocks alternate data streams and invalid Windows colon paths (e.g., `file.ps1::$DATA`) inside `server.mjs` before launching any external process.
+- **Expanded default-launch blocklist**: added `.url`, `.scf`, `.chm`, `.msc`, `.inf`, `.appref-ms`, `.vb`, `.ps2`, `.psd1`, `.iso`, `.vhd`, `.vhdx`, `.py`, `.pyw` to `BLOCKED_EXTS` for `mode="default"`, while allowing safe read/edit viewing of text scripts via allowlisted editors.
+- **Dark mode badge contrast**: added `:root[data-theme="dark"]` palette tokens for `.badge-img`, `.badge-zip`, `.badge-other`, and new `.badge-code`, `.badge-txt`, `.badge-data`, `.badge-exec` classes.
+- **Missing directory button state**: disables the header "Open Folder" button when the parent directory does not exist.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added
